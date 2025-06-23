@@ -6,7 +6,7 @@ import styled from "styled-components";
 const GalleryPage = () => {
   return (
     <PageWrapper>
-      <Title>타이틀 입력 예정</Title>
+      {/* <Title>타이틀 입력 예정</Title> */}
       <PhotoGallery images={images} />
     </PageWrapper>
   );
@@ -20,11 +20,11 @@ const PageWrapper = styled.main`
   margin: 0 auto;
 `;
 
-const Title = styled.h1`
-  font-size: 2rem;
-  margin-bottom: 24px;
-  text-align: center;
-`;
+// const Title = styled.h1`
+//   font-size: 2rem;
+//   margin-bottom: 24px;
+//   text-align: center;
+// `;
 
 const images = [
   "photo1.jpg",
