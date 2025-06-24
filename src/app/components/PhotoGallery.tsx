@@ -13,16 +13,16 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ images }) => {
 
   return (
     <>
-      <Grid>
+      <MasonryGrid>
         {images.map((img, idx) => (
-          <Thumbnail
-            key={idx}
-            src={`/images/${img}`}
-            alt={`Gallery Image ${idx + 1}`}
-            onClick={() => setSelectedImage(img)}
-          />
+          <ImageWrapper key={idx} onClick={() => setSelectedImage(img)}>
+            <Thumbnail
+              src={`/images/${img}`}
+              alt={`Gallery Image ${idx + 1}`}
+            />
+          </ImageWrapper>
         ))}
-      </Grid>
+      </MasonryGrid>
 
       {selectedImage && (
         <ImageModal
@@ -36,16 +36,34 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ images }) => {
 
 export default PhotoGallery;
 
-const Grid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 10px;
+const MasonryGrid = styled.div`
+  column-count: 3;
+  column-gap: 16px;
+  margin-top: 40px;
+
+  @media (max-width: 1024px) {
+    column-count: 2;
+  }
+
+  @media (max-width: 600px) {
+    column-count: 1;
+  }
+`;
+
+const ImageWrapper = styled.div`
+  break-inside: avoid;
+  margin-bottom: 16px;
+  cursor: zoom-in;
 `;
 
 const Thumbnail = styled.img`
   width: 100%;
-  height: 200px;
-  object-fit: cover;
+  height: auto;
+  display: block;
   // border-radius: 8px;
-  cursor: zoom-in;
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: scale(1.02);
+  }
 `;
