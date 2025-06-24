@@ -42,4 +42,5 @@ const images = [
   "photo13.jpg",
   "photo14.jpg",
   "photo15.jpg",
+  "photo16.jpg",
 ];
