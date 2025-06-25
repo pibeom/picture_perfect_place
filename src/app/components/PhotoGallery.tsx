@@ -27,7 +27,9 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ images }) => {
       {selectedImage && (
         <ImageModal
           image={selectedImage}
+          images={images}
           onClose={() => setSelectedImage(null)}
+          onChangeImage={(next) => setSelectedImage(next)}
         />
       )}
     </>
@@ -53,6 +55,7 @@ const MasonryGrid = styled.div`
 const ImageWrapper = styled.div`
   break-inside: avoid;
   margin-bottom: 16px;
+  overflow: hidden;
   cursor: zoom-in;
 `;
 
