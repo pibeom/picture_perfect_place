@@ -24,11 +24,20 @@ const Header = () => {
         </Hamburger>
 
         <Nav open={open}>
-          <NavItem href="/questionnaire" onClick={() => setOpen(false)}>
-            Questionnaire
+          <NavItem href="/" onClick={() => setOpen(false)}>
+            Gallery
           </NavItem>
           <NavItem href="/photo-upload" onClick={() => setOpen(false)}>
             Photo Upload
+          </NavItem>
+          <NavItem
+            as="a"
+            href="https://workspace.google.com/intl/ko/products/forms/"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setOpen(false)}
+          >
+            Questionnaire
           </NavItem>
           <NavItem href="/exhibition" onClick={() => setOpen(false)}>
             Exhibition Introduction
