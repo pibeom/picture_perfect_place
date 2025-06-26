@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import styled from "styled-components";
 import Image from "next/image";
 import { useState } from "react";
+import Logo from "../../../public/logo.png";
 
 const Header = () => {
   const [open, setOpen] = useState(false);
@@ -14,7 +15,7 @@ const Header = () => {
     <HeaderWrapper>
       <LogoWrapper>
         <Link href="/">
-          <LogoImage src="/logo.png" alt="Logo" width={120} height={40} />
+          <LogoImage src={Logo} alt="Logo" width={120} height={40} />
         </Link>
       </LogoWrapper>
 
