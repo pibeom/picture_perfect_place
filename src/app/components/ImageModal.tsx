@@ -65,16 +65,16 @@ const ImageModal: React.FC<ImageModalProps> = ({
     img.src = `/images/${image}`;
     img.onload = () => {
       EXIF.getData(img, function () {
-        const make = EXIF.getTag(this, "Make");
-        const model = EXIF.getTag(this, "Model");
-        const iso = EXIF.getTag(this, "ISOSpeedRatings");
-        const date = EXIF.getTag(this, "DateTimeOriginal");
-        const exposure = EXIF.getTag(this, "ExposureTime");
-        const aperture = EXIF.getTag(this, "FNumber");
-        const shutterSpeed = EXIF.getTag(this, "ShutterSpeedValue");
-        const focalLength = EXIF.getTag(this, "FocalLength");
-        const ImageWidth = EXIF.getTag(this, "ImageWidth");
-        const ImageHeight = EXIF.getTag(this, "ImageHeight");
+        const make = EXIF.getTag<string>(img, "Make");
+        const model = EXIF.getTag<string>(img, "Model");
+        const iso = EXIF.getTag<number>(img, "ISOSpeedRatings");
+        const date = EXIF.getTag<string>(img, "DateTimeOriginal");
+        const exposure = EXIF.getTag<number>(img, "ExposureTime");
+        const aperture = EXIF.getTag<number>(img, "FNumber");
+        const shutterSpeed = EXIF.getTag<number>(img, "ShutterSpeedValue");
+        const focalLength = EXIF.getTag<number>(img, "FocalLength");
+        const ImageWidth = EXIF.getTag<number>(img, "ImageWidth");
+        const ImageHeight = EXIF.getTag<number>(img, "ImageHeight");
 
         setExifData({
           camera: [make, model].filter(Boolean).join(" "),
