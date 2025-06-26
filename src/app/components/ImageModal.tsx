@@ -43,12 +43,22 @@ const ImageModal: React.FC<ImageModalProps> = ({
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
 
+  const scrollY = useRef(0);
   useEffect(() => {
+    scrollY.current = window.scrollY;
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${scrollY.current}px`;
     document.body.style.overflow = "hidden";
+    document.body.style.width = "100%";
+
     return () => {
-      document.body.style.overflow = "auto";
+      document.body.style.position = "";
+      document.body.style.top = "";
+      document.body.style.overflow = "";
+      document.body.style.width = "";
+      window.scrollTo(0, scrollY.current);
     };
-  }, []);
+  }, [image]);
 
   useEffect(() => {
     const img = new Image();
@@ -279,27 +289,27 @@ const TopBar = styled.div`
   z-index: 2;
 `;
 
-const DownloadIcon = styled.button`
-  font-size: 1.8rem;
-  color: white;
-  background: none;
-  border: none;
-  cursor: pointer;
+// const DownloadIcon = styled.button`
+//   font-size: 1.8rem;
+//   color: white;
+//   background: none;
+//   border: none;
+//   cursor: pointer;
 
-  &:hover {
-    opacity: 0.8;
-  }
-`;
+//   &:hover {
+//     opacity: 0.8;
+//   }
+// `;
 
-const DownloadIconItem = styled.img`
-  display: flex;
-  width: 20px;
-  height: 20px;
-  // vertical-align: middle;
-  filter: brightness(0) invert(1);
-  align-items: center;
-  justify-content: center;
-`;
+// const DownloadIconItem = styled.img`
+//   display: flex;
+//   width: 20px;
+//   height: 20px;
+//   // vertical-align: middle;
+//   filter: brightness(0) invert(1);
+//   align-items: center;
+//   justify-content: center;
+// `;
 
 const ArrowButton = styled.button<{ left?: boolean }>`
   position: absolute;
