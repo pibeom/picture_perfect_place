@@ -37,7 +37,7 @@ const PhotoUploadPage = () => {
       const formData = new FormData();
       formData.append("file", selectedFile);
 
-      // 실제 업로드 API 주소로 교체 필요
+      // 실제 업로드 API 주소로 교체 예정
       const response = await fetch("/api/upload", {
         method: "POST",
         body: formData,
@@ -75,10 +75,10 @@ const PhotoUploadPage = () => {
         onClick={() => inputRef.current?.click()}
       >
         <PhotoIcon src="/photo_icon.png" alt="사진 아이콘" />
-        <Desc1>Click or drag file to this area to upload</Desc1>
+        <Desc1>업로드하려면 이 영역을 클릭 또는 끌어서 놓으세요.</Desc1>
         <Desc2>
-          Support for a single or bulk upload. Strictly prohibited from
-          uploading company data or other banned files.
+          단일 또는 대량 업로드를 지원합니다. 회사 데이터나 기타 금지된 파일의
+          업로드는 엄격히 금지됩니다.
         </Desc2>
         <FileInput
           ref={inputRef}
