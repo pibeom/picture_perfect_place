@@ -79,10 +79,10 @@ const PhotoUploadPage = () => {
         onClick={() => inputRef.current?.click()}
       >
         <PhotoIcon src="/photo_icon.png" alt="사진 아이콘" />
-        <Desc1>업로드하려면 이 영역을 클릭 또는 끌어서 놓으세요.</Desc1>
+        <Desc1>업로드 하려는 파일을 선택해 업로드 버튼을 눌러 주세요.</Desc1>
         <Desc2>
-          단일 또는 대량 업로드를 지원합니다. 회사 데이터나 기타 금지된 파일의
-          업로드는 엄격히 금지됩니다.
+          단일 업로드를 지원합니다. 회사 데이터나 기타 금지된 파일의 업로드는
+          엄격히 금지됩니다.
         </Desc2>
         <FileInput
           ref={inputRef}
