@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styled from "styled-components";
 import ImageModal from "./ImageModal";
 
@@ -10,21 +10,32 @@ type PhotoGalleryProps = {
 
 const PhotoGallery: React.FC<PhotoGalleryProps> = ({ images }) => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [visibleCount, setVisibleCount] = useState(12);
 
-  // const getImageUrl = (src: string) =>
-  //   src.startsWith("http") ? src : `http://nsmphoto.com/images/${src}`;
+  // 스크롤 이벤트 핸들러
+  useEffect(() => {
+    const handleScroll = () => {
+      const nearBottom =
+        window.innerHeight + window.scrollY >= document.body.offsetHeight - 300;
+      if (nearBottom && visibleCount < images.length) {
+        setVisibleCount((prev) => Math.min(prev + 12, images.length));
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [visibleCount, images.length]);
+
+  const visibleImages = images.slice(0, visibleCount);
 
   return (
     <>
       <MasonryGrid>
-        {images.map((img, idx) => {
-          console.log(`이미지출력확인 ${idx + 1}:`, img); // 추가
-          return (
-            <ImageWrapper key={idx} onClick={() => setSelectedImage(img)}>
-              <Thumbnail src={img} alt={`Gallery Image ${idx + 1}`} />
-            </ImageWrapper>
-          );
-        })}
+        {visibleImages.map((img, idx) => (
+          <ImageWrapper key={idx} onClick={() => setSelectedImage(img)}>
+            <Thumbnail src={img} alt={`Gallery Image ${idx + 1}`} />
+          </ImageWrapper>
+        ))}
       </MasonryGrid>
 
       {selectedImage && (
