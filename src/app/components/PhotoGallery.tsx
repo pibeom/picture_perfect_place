@@ -11,17 +11,20 @@ type PhotoGalleryProps = {
 const PhotoGallery: React.FC<PhotoGalleryProps> = ({ images }) => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
+  // const getImageUrl = (src: string) =>
+  //   src.startsWith("http") ? src : `http://nsmphoto.com/images/${src}`;
+
   return (
     <>
       <MasonryGrid>
-        {images.map((img, idx) => (
-          <ImageWrapper key={idx} onClick={() => setSelectedImage(img)}>
-            <Thumbnail
-              src={`/images/${img}`}
-              alt={`Gallery Image ${idx + 1}`}
-            />
-          </ImageWrapper>
-        ))}
+        {images.map((img, idx) => {
+          console.log(`이미지출력확인 ${idx + 1}:`, img); // 추가
+          return (
+            <ImageWrapper key={idx} onClick={() => setSelectedImage(img)}>
+              <Thumbnail src={img} alt={`Gallery Image ${idx + 1}`} />
+            </ImageWrapper>
+          );
+        })}
       </MasonryGrid>
 
       {selectedImage && (
@@ -63,7 +66,6 @@ const Thumbnail = styled.img`
   width: 100%;
   height: auto;
   display: block;
-  // border-radius: 8px;
   transition: transform 0.2s ease;
 
   &:hover {

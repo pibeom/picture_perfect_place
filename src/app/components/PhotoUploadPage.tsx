@@ -31,37 +31,41 @@ const PhotoUploadPage = () => {
 
   const handleUpload = async () => {
     if (!selectedFile) return;
+
     setStatusMessage({ type: "uploading", message: "업로드 중..." });
 
     try {
       const formData = new FormData();
-      formData.append("file", selectedFile);
+      formData.append("fileName", selectedFile);
 
-      // 실제 업로드 API 주소로 교체 예정
-      const response = await fetch("/api/upload", {
+      const response = await fetch("http://nsmphoto.com/upload.cfm", {
         method: "POST",
         body: formData,
       });
 
-      if (response.ok) {
+      const resultText = await response.text();
+
+      if (response.ok && resultText.trim().toLowerCase().includes("success")) {
         setStatusMessage({ type: "success", message: "업로드 완료!" });
         setSelectedFile(null);
       } else {
-        throw new Error("Upload failed");
+        setStatusMessage({
+          type: "error",
+          message: "업로드 실패. 다시 시도하세요.",
+        });
       }
     } catch (error) {
-      console.error(error);
+      console.error("업로드 중 오류:", error);
       setStatusMessage({
         type: "error",
-        message: "업로드 실패. 다시 시도하세요.",
+        message: "업로드 실패 (네트워크 오류)",
       });
     }
   };
 
-  // 메시지 자동 사라짐
   useEffect(() => {
     if (statusMessage) {
-      const timer = setTimeout(() => setStatusMessage(null), 3000);
+      const timer = setTimeout(() => setStatusMessage(null), 5000);
       return () => clearTimeout(timer);
     }
   }, [statusMessage]);
@@ -106,6 +110,8 @@ const PhotoUploadPage = () => {
 
 export default PhotoUploadPage;
 
+// 스타일 정의
+
 const Wrapper = styled.div`
   padding-top: 80px;
   display: flex;
@@ -124,7 +130,6 @@ const UploadContainer = styled.div`
   border-radius: 20px;
   text-align: center;
   background-color: rgb(247, 246, 246);
-
   cursor: pointer;
 
   &:hover {

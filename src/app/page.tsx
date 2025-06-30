@@ -1,13 +1,43 @@
 "use client";
 
-import PhotoGallery from "./components/PhotoGallery";
+import { useEffect, useState } from "react";
 import styled from "styled-components";
+import PhotoGallery from "./components/PhotoGallery";
 
 const GalleryPage = () => {
+  const [images, setImages] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchImages = async () => {
+      try {
+        const res = await fetch("http://nsmphoto.com/getImage.cfm");
+        const text = await res.text();
+
+        const imageArray = text
+          .split(",")
+          .map((img) => img.trim())
+          .filter((img) => img.length > 0);
+
+        setImages(imageArray);
+      } catch (error) {
+        console.error("이미지를 불러오는 중 오류 발생:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchImages();
+  }, []);
+
   return (
     <PageWrapper>
       {/* <Title>타이틀 입력 예정</Title> */}
-      <PhotoGallery images={images} />
+      {loading ? (
+        <p style={{ color: "#fff" }}>이미지를 불러오는 중입니다...</p>
+      ) : (
+        <PhotoGallery images={images} />
+      )}
     </PageWrapper>
   );
 };
@@ -25,22 +55,3 @@ const PageWrapper = styled.main`
 //   margin-bottom: 24px;
 //   text-align: center;
 // `;
-
-const images = [
-  "photo1.jpg",
-  "photo2.jpg",
-  "photo3.jpg",
-  "photo4.jpg",
-  "photo5.jpg",
-  "photo6.jpg",
-  "photo7.jpg",
-  "photo8.jpg",
-  "photo9.jpg",
-  "photo10.jpg",
-  "photo11.jpg",
-  "photo12.jpg",
-  "photo13.jpg",
-  "photo14.jpg",
-  "photo15.jpg",
-  "photo16.jpg",
-];

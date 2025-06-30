@@ -31,6 +31,10 @@ const formatExposure = (value?: string) => {
   return `1/${denominator}초`;
 };
 
+const getImageUrl = (src: string) => {
+  if (src.startsWith("http")) return src;
+  return `http://nsmphoto.com/images/${src.replace(/^\/+/, "")}`;
+};
 const ImageModal: React.FC<ImageModalProps> = ({
   image,
   images,
@@ -62,51 +66,58 @@ const ImageModal: React.FC<ImageModalProps> = ({
 
   useEffect(() => {
     const img = new Image();
-    img.src = `/images/${image}`;
-    img.onload = () => {
-      EXIF.getData(img, function () {
-        const make = EXIF.getTag<string>(img, "Make");
-        const model = EXIF.getTag<string>(img, "Model");
-        const iso = EXIF.getTag<number>(img, "ISOSpeedRatings");
-        const date = EXIF.getTag<string>(img, "DateTimeOriginal");
-        const exposure = EXIF.getTag<number>(img, "ExposureTime");
-        const aperture = EXIF.getTag<number>(img, "FNumber");
-        const shutterSpeed = EXIF.getTag<number>(img, "ShutterSpeedValue");
-        const focalLength = EXIF.getTag<number>(img, "FocalLength");
-        const ImageWidth = EXIF.getTag<number>(img, "ImageWidth");
-        const ImageHeight = EXIF.getTag<number>(img, "ImageHeight");
+    // img.crossOrigin = "Anonymous";
+    img.src = getImageUrl(image);
 
-        setExifData({
-          camera: [make, model].filter(Boolean).join(" "),
-          date,
-          iso: iso?.toString(),
-          exposure: exposure?.toString(),
-          aperture: aperture?.toString(),
-          shutterSpeed: shutterSpeed?.toString(),
-          focalLength: focalLength?.toString(),
-          ImageWidth: ImageWidth?.toString(),
-          ImageHeight: ImageHeight?.toString(),
+    img.onload = () => {
+      try {
+        EXIF.getData(img, function () {
+          const make = EXIF.getTag(this, "Make") as string | undefined;
+          const model = EXIF.getTag(this, "Model") as string | undefined;
+          const iso = EXIF.getTag(this, "ISOSpeedRatings") as
+            | number
+            | undefined;
+          const date = EXIF.getTag(this, "DateTimeOriginal") as
+            | string
+            | undefined;
+          const exposure = EXIF.getTag(this, "ExposureTime") as
+            | number
+            | undefined;
+          const aperture = EXIF.getTag(this, "FNumber") as number | undefined;
+          const shutterSpeed = EXIF.getTag(this, "ShutterSpeedValue") as
+            | number
+            | undefined;
+          const focalLength = EXIF.getTag(this, "FocalLength") as
+            | number
+            | undefined;
+          const ImageWidth = EXIF.getTag(this, "ImageWidth") as
+            | number
+            | undefined;
+          const ImageHeight = EXIF.getTag(this, "ImageHeight") as
+            | number
+            | undefined;
+
+          setExifData({
+            camera: [make, model].filter(Boolean).join(" "),
+            date,
+            iso: iso?.toString(),
+            exposure: exposure?.toString(),
+            aperture: aperture?.toString(),
+            shutterSpeed: shutterSpeed?.toString(),
+            focalLength: focalLength?.toString(),
+            ImageWidth: ImageWidth?.toString(),
+            ImageHeight: ImageHeight?.toString(),
+          });
         });
-      });
+      } catch (err) {
+        console.error("EXIF 데이터 로딩 실패:", err);
+      }
     };
   }, [image]);
 
-  const currentIndex = images.indexOf(image);
-
-  // const handleDownload = async () => {
-  //   const imageUrl = `/images/${image}`;
-  //   const response = await fetch(imageUrl);
-  //   const blob = await response.blob();
-  //   const blobUrl = window.URL.createObjectURL(blob);
-
-  //   const link = document.createElement("a");
-  //   link.href = blobUrl;
-  //   link.download = `사진맛집_${image}`;
-  //   document.body.appendChild(link);
-  //   link.click();
-  //   document.body.removeChild(link);
-  //   window.URL.revokeObjectURL(blobUrl);
-  // };
+  const currentIndex = images.findIndex(
+    (img) => getImageUrl(img) === getImageUrl(image)
+  );
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     touchStartX.current = e.changedTouches[0].clientX;
@@ -135,12 +146,7 @@ const ImageModal: React.FC<ImageModalProps> = ({
   return (
     <Overlay onClick={onClose}>
       <TopBar>
-        {/* <DownloadIcon onClick={handleDownload} title="이미지 다운로드">
-          <DownloadIconItem
-            src="/svg/download_icon.svg"
-            alt="다운로드 아이콘 이미지"
-          />
-        </DownloadIcon> */}
+        {/* 다운로드 아이콘 주석 */}
         <CloseButton onClick={onClose}>&times;</CloseButton>
       </TopBar>
 
@@ -157,7 +163,12 @@ const ImageModal: React.FC<ImageModalProps> = ({
           &#60;
         </ArrowButton>
 
-        <ModalImage ref={imgRef} src={`/images/${image}`} alt="Modal" />
+        <ModalImage
+          ref={imgRef}
+          src={getImageUrl(image)}
+          alt="Modal"
+          crossOrigin="anonymous"
+        />
 
         <ArrowButton
           disabled={currentIndex === images.length - 1}
@@ -263,7 +274,6 @@ const IconItem = styled.img`
   display: flex;
   width: 18px;
   height: 18px;
-  // vertical-align: middle;
   filter: brightness(0) invert(1);
   align-items: center;
   justify-content: center;
@@ -289,28 +299,6 @@ const TopBar = styled.div`
   z-index: 2;
 `;
 
-// const DownloadIcon = styled.button`
-//   font-size: 1.8rem;
-//   color: white;
-//   background: none;
-//   border: none;
-//   cursor: pointer;
-
-//   &:hover {
-//     opacity: 0.8;
-//   }
-// `;
-
-// const DownloadIconItem = styled.img`
-//   display: flex;
-//   width: 20px;
-//   height: 20px;
-//   // vertical-align: middle;
-//   filter: brightness(0) invert(1);
-//   align-items: center;
-//   justify-content: center;
-// `;
-
 const ArrowButton = styled.button<{ left?: boolean }>`
   position: absolute;
   top: 50%;
@@ -331,6 +319,7 @@ const ArrowButton = styled.button<{ left?: boolean }>`
     opacity: 0.2;
     cursor: default;
   }
+
   @media (max-width: 768px) {
     display: none;
   }

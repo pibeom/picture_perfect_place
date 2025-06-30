@@ -42,14 +42,14 @@ const Header = () => {
           사진 업로드
         </NavItem>
 
-        <NavExternal
+        {/* <NavExternal
           href="https://workspace.google.com/intl/ko/products/forms/"
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => setOpen(false)}
         >
           설문지 작성
-        </NavExternal>
+        </NavExternal> */}
 
         <NavItem
           href="/exhibition"
@@ -139,13 +139,13 @@ const NavItem = styled(Link)<{ $active?: boolean }>`
   }
 `;
 
-const NavExternal = styled.a`
-  font-size: 16px;
-  color: #333;
-  text-decoration: none;
-  font-weight: 500;
+// const NavExternal = styled.a`
+//   font-size: 16px;
+//   color: #333;
+//   text-decoration: none;
+//   font-weight: 500;
 
-  &:hover {
-    color: #0070f3;
-  }
-`;
+//   &:hover {
+//     color: #0070f3;
+//   }
+// `;

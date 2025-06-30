@@ -2,6 +2,7 @@
   "name": "picture_perfect_place",
   "version": "0.1.0",
   "private": true,
+  "proxy": "http://211.110.44.101:8501",
   "scripts": {
     "dev": "next dev",
     "build": "next build && next export",
