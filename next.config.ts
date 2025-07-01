@@ -9,6 +9,22 @@ const nextConfig: NextConfig = {
   compiler: {
     styledComponents: true,
   },
+  async rewrites() {
+    return [
+      {
+        source: "/getImage.cfm",
+        destination: "http://211.110.44.101:8501/getImage.cfm",
+      },
+      {
+        source: "/images/:path*",
+        destination: "http://211.110.44.101:8501/images/:path*",
+      },
+      {
+        source: "/upload.cfm",
+        destination: "http://211.110.44.101:8501/upload.cfm",
+      },
+    ];
+  },
 };
 
 export default nextConfig;

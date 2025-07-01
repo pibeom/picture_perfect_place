@@ -38,7 +38,7 @@ const PhotoUploadPage = () => {
       const formData = new FormData();
       formData.append("fileName", selectedFile);
 
-      const response = await fetch("http://nsmphoto.com/upload.cfm", {
+      const response = await fetch("/upload.cfm", {
         method: "POST",
         body: formData,
       });

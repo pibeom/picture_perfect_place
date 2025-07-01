@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import styled from "styled-components";
 import ImageModal from "./ImageModal";
+import { getImageUrl } from "../../utils/getImageUrl";
 
 type PhotoGalleryProps = {
   images: string[];
@@ -33,7 +34,10 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ images }) => {
       <MasonryGrid>
         {visibleImages.map((img, idx) => (
           <ImageWrapper key={idx} onClick={() => setSelectedImage(img)}>
-            <Thumbnail src={img} alt={`Gallery Image ${idx + 1}`} />
+            <Thumbnail
+              src={getImageUrl(img)}
+              alt={`Gallery Image ${idx + 1}`}
+            />
           </ImageWrapper>
         ))}
       </MasonryGrid>

@@ -23,6 +23,7 @@ type ImageModalProps = {
   onChangeImage: (nextImage: string) => void;
 };
 
+// EXIF 노출 시간 포맷
 const formatExposure = (value?: string) => {
   if (!value) return "정보 없음";
   const floatVal = parseFloat(value);
@@ -31,23 +32,28 @@ const formatExposure = (value?: string) => {
   return `1/${denominator}초`;
 };
 
+// 이미지 URL 변환 함수
 const getImageUrl = (src: string) => {
+  if (!src) return "";
   if (src.startsWith("http")) return src;
-  return `http://nsmphoto.com/images/${src.replace(/^\/+/, "")}`;
+
+  // src가 /photo2.jpg, images/photo2.jpg 같이 들어오는 경우 정제
+  const filename = src.replace(/^\/?images\//, "").replace(/^\/+/, "");
+  return `http://211.110.44.101:8501/serveImage.cfm?filename=${filename}`;
 };
+
 const ImageModal: React.FC<ImageModalProps> = ({
   image,
   images,
   onClose,
   onChangeImage,
 }) => {
-  const imgRef = useRef<HTMLImageElement>(null);
   const [exifData, setExifData] = useState<ExifData>({});
-
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
-
   const scrollY = useRef(0);
+
+  // 스크롤 고정
   useEffect(() => {
     scrollY.current = window.scrollY;
     document.body.style.position = "fixed";
@@ -64,9 +70,10 @@ const ImageModal: React.FC<ImageModalProps> = ({
     };
   }, [image]);
 
+  // EXIF 정보 로드
   useEffect(() => {
     const img = new Image();
-    // img.crossOrigin = "Anonymous";
+    img.crossOrigin = "anonymous";
     img.src = getImageUrl(image);
 
     img.onload = () => {
@@ -110,13 +117,21 @@ const ImageModal: React.FC<ImageModalProps> = ({
           });
         });
       } catch (err) {
-        console.error("EXIF 데이터 로딩 실패:", err);
+        console.warn("EXIF 파싱 실패", err);
+        setExifData({});
       }
+    };
+
+    img.onerror = () => {
+      console.error("이미지 로드 실패 or CORS 문제");
+      setExifData({});
     };
   }, [image]);
 
-  const currentIndex = images.findIndex(
-    (img) => getImageUrl(img) === getImageUrl(image)
+  const normalizedImages = images.map(getImageUrl);
+  const currentImageUrl = getImageUrl(image);
+  const currentIndex = normalizedImages.findIndex(
+    (img) => img === currentImageUrl
   );
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
@@ -125,28 +140,23 @@ const ImageModal: React.FC<ImageModalProps> = ({
 
   const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
     touchEndX.current = e.changedTouches[0].clientX;
-
-    if (
-      touchStartX.current !== null &&
-      touchEndX.current !== null &&
-      Math.abs(touchStartX.current - touchEndX.current) > 50
-    ) {
+    if (touchStartX.current !== null && touchEndX.current !== null) {
       const diff = touchStartX.current - touchEndX.current;
-      if (diff > 0 && currentIndex < images.length - 1) {
-        onChangeImage(images[currentIndex + 1]);
-      } else if (diff < 0 && currentIndex > 0) {
-        onChangeImage(images[currentIndex - 1]);
+      if (Math.abs(diff) > 50) {
+        if (diff > 0 && currentIndex < images.length - 1) {
+          onChangeImage(images[currentIndex + 1]);
+        } else if (diff < 0 && currentIndex > 0) {
+          onChangeImage(images[currentIndex - 1]);
+        }
       }
     }
-
     touchStartX.current = null;
     touchEndX.current = null;
   };
-
+  console.log("커런트알엘확인", currentImageUrl);
   return (
     <Overlay onClick={onClose}>
       <TopBar>
-        {/* 다운로드 아이콘 주석 */}
         <CloseButton onClick={onClose}>&times;</CloseButton>
       </TopBar>
 
@@ -164,10 +174,9 @@ const ImageModal: React.FC<ImageModalProps> = ({
         </ArrowButton>
 
         <ModalImage
-          ref={imgRef}
-          src={getImageUrl(image)}
+          src={currentImageUrl}
           alt="Modal"
-          crossOrigin="anonymous"
+          // crossOrigin="anonymous"
         />
 
         <ArrowButton
@@ -218,6 +227,8 @@ const ImageModal: React.FC<ImageModalProps> = ({
 };
 
 export default ImageModal;
+
+// ---- Styled Components ----
 
 const Overlay = styled.div`
   position: fixed;

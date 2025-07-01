@@ -11,14 +11,20 @@ const GalleryPage = () => {
   useEffect(() => {
     const fetchImages = async () => {
       try {
-        const res = await fetch("http://nsmphoto.com/getImage.cfm");
+        const res = await fetch("/getImage.cfm");
         const text = await res.text();
 
         const imageArray = text
           .split(",")
           .map((img) => img.trim())
-          .filter((img) => img.length > 0);
-
+          .filter((img) => img.length > 0)
+          .map((img) =>
+            img
+              .replace(/^https?:\/\/[^/]+\/images\//, "") // URL인 경우도 정제
+              .replace(/^\/?images\//, "") // 상대경로인 경우도 정제
+              .replace(/^\/+/, "")
+          );
+        console.log(imageArray, "배열확인");
         setImages(imageArray);
       } catch (error) {
         console.error("이미지를 불러오는 중 오류 발생:", error);
