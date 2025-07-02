@@ -32,12 +32,18 @@ const formatExposure = (value?: string) => {
   return `1/${denominator}초`;
 };
 
-// 이미지 URL 변환 함수
+// 반올림 표시용
+const roundExif = (value?: string) => {
+  if (!value) return "정보 없음";
+  const num = parseFloat(value);
+  if (isNaN(num)) return "정보 없음";
+  return Math.round(num * 10) / 10;
+};
+
+// 이미지 URL 변환
 const getImageUrl = (src: string) => {
   if (!src) return "";
   if (src.startsWith("http")) return src;
-
-  // src가 /photo2.jpg, images/photo2.jpg 같이 들어오는 경우 정제
   const filename = src.replace(/^\/?images\//, "").replace(/^\/+/, "");
   return `http://211.110.44.101:8501/serveImage.cfm?filename=${filename}`;
 };
@@ -70,7 +76,7 @@ const ImageModal: React.FC<ImageModalProps> = ({
     };
   }, [image]);
 
-  // EXIF 정보 로드
+  // EXIF 로드
   useEffect(() => {
     const img = new Image();
     img.crossOrigin = "anonymous";
@@ -153,7 +159,7 @@ const ImageModal: React.FC<ImageModalProps> = ({
     touchStartX.current = null;
     touchEndX.current = null;
   };
-  console.log("커런트알엘확인", currentImageUrl);
+
   return (
     <Overlay onClick={onClose}>
       <TopBar>
@@ -173,11 +179,7 @@ const ImageModal: React.FC<ImageModalProps> = ({
           &#60;
         </ArrowButton>
 
-        <ModalImage
-          src={currentImageUrl}
-          alt="Modal"
-          // crossOrigin="anonymous"
-        />
+        <ModalImage src={currentImageUrl} alt="Modal" />
 
         <ArrowButton
           disabled={currentIndex === images.length - 1}
@@ -188,13 +190,15 @@ const ImageModal: React.FC<ImageModalProps> = ({
 
         <ExifBox>
           <ExifItem>
-            <IconItem src="/svg/camera_icon.svg" alt="카메라 아이콘" />
+            <IconItem src="/svg/camera_icon.svg" alt="카메라" />
             <strong>카메라:</strong> {exifData.camera || "정보 없음"}
           </ExifItem>
           <ExifItem>
             <IconItem src="/svg/camera_shutter_icon.svg" alt="조리개" />
             <strong>F-스톱:</strong>{" "}
-            {exifData.aperture ? `F/${exifData.aperture}` : "정보 없음"}
+            {exifData.aperture
+              ? `F/${roundExif(exifData.aperture)}`
+              : "정보 없음"}
           </ExifItem>
           <ExifItem>
             <IconItem src="/svg/shutter_speed_icon.svg" alt="셔터스피드" />
@@ -207,7 +211,9 @@ const ImageModal: React.FC<ImageModalProps> = ({
           <ExifItem>
             <IconItem src="/svg/eye_icon.svg" alt="초점거리" />
             <strong>초점거리:</strong>{" "}
-            {exifData.focalLength ? `${exifData.focalLength}mm` : "정보 없음"}
+            {exifData.focalLength
+              ? `${roundExif(exifData.focalLength)}mm`
+              : "정보 없음"}
           </ExifItem>
           <ExifItem>
             <IconItem src="/svg/resolution_icon.svg" alt="해상도" />
