@@ -72,7 +72,15 @@ const PhotoUploadPage = () => {
 
   return (
     <Wrapper>
-      <Title>사진 업로드</Title>
+      <Title>
+        여러분의 멋진 순간을 함께 기록하고, 전시 콘텐츠에 반영하기 위해 사진을
+        수집하고 있어요!
+      </Title>
+      <Policy>
+        사진 업로드시 해당 이미지가 콘텐츠 구성 및 관람 경험에 활용될 수
+        있습니다. <br /> ※ 수집된 정보는 본 행사 목적 외로 사용되지 않으며,
+        개인정보처리방침에 따라 안전하게 관리됩니다.
+      </Policy>
       <UploadContainer
         onDrop={handleDrop}
         onDragOver={handleDragOver}
@@ -113,12 +121,13 @@ export default PhotoUploadPage;
 // 스타일 정의
 
 const Wrapper = styled.div`
-  padding-top: 80px;
+  padding-top: 90px;
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 80vh;
   flex-direction: column;
+  text-align: center;
 `;
 
 const UploadContainer = styled.div`
@@ -138,20 +147,35 @@ const UploadContainer = styled.div`
 `;
 
 const Title = styled.h2`
-  font-size: 20px;
-  margin-bottom: 12px;
+  width: 90%;
+  max-width: 500px;
+  font-size: 1.3rem;
+  margin-bottom: 20px;
+  word-break: keep-all;
+  color: rgb(1, 56, 129);
+`;
+
+const Policy = styled.p`
+  width: 90%;
+  max-width: 600px;
+  font-size: 13px;
+  word-break: keep-all;
+  margin-bottom: 20px;
+  color: rgb(48, 48, 48);
 `;
 
 const Desc1 = styled.p`
-  font-size: 1rem;
+  font-size: 0.9rem;
   color: rgb(37, 36, 36);
   margin-bottom: 12px;
+  word-break: keep-all;
 `;
 
 const Desc2 = styled.p`
   font-size: 14px;
-  color: rgb(112, 112, 112);
+  color: rgb(126, 126, 126);
   margin-bottom: 12px;
+  word-break: keep-all;
 `;
 
 const FileInput = styled.input`
