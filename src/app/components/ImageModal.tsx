@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
-import EXIF from "exif-js";
+import * as exifr from "exifr";
 
 type ExifData = {
   date?: string;
@@ -14,6 +14,7 @@ type ExifData = {
   focalLength?: string;
   ImageWidth?: string;
   ImageHeight?: string;
+  orientation?: string;
 };
 
 type ImageModalProps = {
@@ -23,7 +24,6 @@ type ImageModalProps = {
   onChangeImage: (nextImage: string) => void;
 };
 
-// EXIF 노출 시간 포맷
 const formatExposure = (value?: string) => {
   if (!value) return "정보 없음";
   const floatVal = parseFloat(value);
@@ -32,7 +32,6 @@ const formatExposure = (value?: string) => {
   return `1/${denominator}초`;
 };
 
-// 반올림 표시용
 const roundExif = (value?: string) => {
   if (!value) return "정보 없음";
   const num = parseFloat(value);
@@ -40,7 +39,6 @@ const roundExif = (value?: string) => {
   return Math.round(num * 10) / 10;
 };
 
-// 이미지 URL 변환
 const getImageUrl = (src: string) => {
   if (!src) return "";
   if (src.startsWith("http")) return src;
@@ -59,7 +57,6 @@ const ImageModal: React.FC<ImageModalProps> = ({
   const touchEndX = useRef<number | null>(null);
   const scrollY = useRef(0);
 
-  // 스크롤 고정
   useEffect(() => {
     scrollY.current = window.scrollY;
     document.body.style.position = "fixed";
@@ -76,62 +73,52 @@ const ImageModal: React.FC<ImageModalProps> = ({
     };
   }, [image]);
 
-  // EXIF 로드
   useEffect(() => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.src = getImageUrl(image);
-
-    img.onload = () => {
+    const loadExif = async () => {
       try {
-        EXIF.getData(img, function () {
-          const make = EXIF.getTag(this, "Make") as string | undefined;
-          const model = EXIF.getTag(this, "Model") as string | undefined;
-          const iso = EXIF.getTag(this, "ISOSpeedRatings") as
-            | number
-            | undefined;
-          const date = EXIF.getTag(this, "DateTimeOriginal") as
-            | string
-            | undefined;
-          const exposure = EXIF.getTag(this, "ExposureTime") as
-            | number
-            | undefined;
-          const aperture = EXIF.getTag(this, "FNumber") as number | undefined;
-          const shutterSpeed = EXIF.getTag(this, "ShutterSpeedValue") as
-            | number
-            | undefined;
-          const focalLength = EXIF.getTag(this, "FocalLength") as
-            | number
-            | undefined;
-          const ImageWidth = EXIF.getTag(this, "ImageWidth") as
-            | number
-            | undefined;
-          const ImageHeight = EXIF.getTag(this, "ImageHeight") as
-            | number
-            | undefined;
+        const url = getImageUrl(image);
+        const data = await exifr.parse(url, {
+          translateValues: false,
+          readDimensions: true,
+        } as never);
 
-          setExifData({
-            camera: [make, model].filter(Boolean).join(" "),
-            date,
-            iso: iso?.toString(),
-            exposure: exposure?.toString(),
-            aperture: aperture?.toString(),
-            shutterSpeed: shutterSpeed?.toString(),
-            focalLength: focalLength?.toString(),
-            ImageWidth: ImageWidth?.toString(),
-            ImageHeight: ImageHeight?.toString(),
-          });
+        console.log("EXIF Data from exifr:", data);
+
+        setExifData({
+          camera: [data.Make, data.Model].filter(Boolean).join(" "),
+          date: data.DateTimeOriginal?.toLocaleString("ko-KR", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false,
+          }),
+          iso: data.ISO?.toString(),
+          exposure: data.ExposureTime?.toString(),
+          aperture: data.FNumber?.toString(),
+          shutterSpeed: data.ShutterSpeedValue?.toString(),
+          focalLength: data.FocalLength?.toString(),
+          ImageWidth: (
+            data.ExifImageWidth ||
+            data.ImageWidth ||
+            data.PixelXDimension
+          )?.toString(),
+          ImageHeight: (
+            data.ExifImageHeight ||
+            data.ImageHeight ||
+            data.PixelYDimension
+          )?.toString(),
+          orientation: data.Orientation?.toString(),
         });
       } catch (err) {
-        console.warn("EXIF 파싱 실패", err);
+        console.warn("exifr 파싱 실패", err);
         setExifData({});
       }
     };
 
-    img.onerror = () => {
-      console.error("이미지 로드 실패 or CORS 문제");
-      setExifData({});
-    };
+    loadExif();
   }, [image]);
 
   const normalizedImages = images.map(getImageUrl);
@@ -159,6 +146,16 @@ const ImageModal: React.FC<ImageModalProps> = ({
     touchStartX.current = null;
     touchEndX.current = null;
   };
+
+  const actualWidth =
+    exifData.orientation === "6" || exifData.orientation === "8"
+      ? exifData.ImageHeight
+      : exifData.ImageWidth;
+
+  const actualHeight =
+    exifData.orientation === "6" || exifData.orientation === "8"
+      ? exifData.ImageWidth
+      : exifData.ImageHeight;
 
   return (
     <Overlay onClick={onClose}>
@@ -218,8 +215,8 @@ const ImageModal: React.FC<ImageModalProps> = ({
           <ExifItem>
             <IconItem src="/svg/resolution_icon.svg" alt="해상도" />
             <strong>해상도:</strong>{" "}
-            {exifData.ImageWidth && exifData.ImageHeight
-              ? `${exifData.ImageWidth}x${exifData.ImageHeight}`
+            {actualWidth && actualHeight
+              ? `${actualWidth}x${actualHeight}`
               : "정보 없음"}
           </ExifItem>
           <ExifItem>
@@ -234,7 +231,7 @@ const ImageModal: React.FC<ImageModalProps> = ({
 
 export default ImageModal;
 
-// ---- Styled Components ----
+// --- Styled Components ---
 
 const Overlay = styled.div`
   position: fixed;
@@ -258,6 +255,7 @@ const ModalContent = styled.div`
   flex-direction: column;
   align-items: center;
   overflow-y: auto;
+  padding-bottom: 60px;
 `;
 
 const ModalImage = styled.img`
