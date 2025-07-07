@@ -35,7 +35,7 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ images }) => {
         {visibleImages.map((img, idx) => (
           <ImageWrapper key={idx} onClick={() => setSelectedImage(img)}>
             <Thumbnail
-              src={getImageUrl(img)}
+              src={getImageUrl(img, true)}
               alt={`Gallery Image ${idx + 1}`}
             />
           </ImageWrapper>
