@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import styled from "styled-components";
+import Masonry from "react-masonry-css";
 import ImageModal from "./ImageModal";
 import { getImageUrl } from "../../utils/getImageUrl";
 
@@ -13,7 +14,7 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ images }) => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(12);
 
-  // 스크롤 이벤트 핸들러
+  // 무한 스크롤
   useEffect(() => {
     const handleScroll = () => {
       const nearBottom =
@@ -29,9 +30,20 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ images }) => {
 
   const visibleImages = images.slice(0, visibleCount);
 
+  // 브레이크포인트 정의
+  const breakpointColumnsObj = {
+    default: 3,
+    1024: 2,
+    600: 1,
+  };
+
   return (
     <>
-      <MasonryGrid>
+      <MasonryGrid
+        breakpointCols={breakpointColumnsObj}
+        className="masonry-grid"
+        columnClassName="masonry-column"
+      >
         {visibleImages.map((img, idx) => (
           <ImageWrapper key={idx} onClick={() => setSelectedImage(img)}>
             <Thumbnail
@@ -56,23 +68,25 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ images }) => {
 
 export default PhotoGallery;
 
-const MasonryGrid = styled.div`
-  column-count: 3;
-  column-gap: 16px;
+const MasonryGrid = styled(Masonry)`
+  display: flex;
   margin-top: 40px;
 
-  @media (max-width: 1024px) {
-    column-count: 2;
+  .masonry-column {
+    background-clip: padding-box;
+    margin-left: 16px;
+
+    &:first-child {
+      margin-left: 0;
+    }
   }
 
-  @media (max-width: 600px) {
-    column-count: 1;
+  .masonry-column > div {
+    margin-bottom: 16px;
   }
 `;
 
 const ImageWrapper = styled.div`
-  break-inside: avoid;
-  margin-bottom: 16px;
   overflow: hidden;
   cursor: zoom-in;
 `;
