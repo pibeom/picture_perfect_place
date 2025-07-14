@@ -231,8 +231,6 @@ const ImageModal: React.FC<ImageModalProps> = ({
 
 export default ImageModal;
 
-// --- Styled Components ---
-
 const Overlay = styled.div`
   position: fixed;
   top: 0;
