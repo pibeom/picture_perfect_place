@@ -118,8 +118,6 @@ const PhotoUploadPage = () => {
 
 export default PhotoUploadPage;
 
-// 스타일 정의
-
 const Wrapper = styled.div`
   padding-top: 90px;
   display: flex;
