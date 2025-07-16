@@ -188,6 +188,7 @@ const FileName = styled.p`
 
 const UploadButton = styled.button`
   margin-top: 20px;
+  margin-bottom: 60px;
   // width: 200px;
   padding: 10px 20px;
   background-color: rgb(55, 135, 226);
