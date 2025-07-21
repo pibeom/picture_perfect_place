@@ -147,10 +147,14 @@ const UploadContainer = styled.div`
 const Title = styled.h2`
   width: 90%;
   max-width: 500px;
-  font-size: 1.3rem;
+  font-size: 20px;
   margin-bottom: 20px;
   word-break: keep-all;
   color: rgb(1, 56, 129);
+
+  @media (max-width: 600px) {
+    font-size: 16px;
+  }
 `;
 
 const Policy = styled.p`
@@ -160,13 +164,21 @@ const Policy = styled.p`
   word-break: keep-all;
   margin-bottom: 20px;
   color: rgb(48, 48, 48);
+
+  @media (max-width: 600px) {
+    font-size: 10px;
+  }
 `;
 
 const Desc1 = styled.p`
-  font-size: 0.9rem;
+  font-size: 14px;
   color: rgb(37, 36, 36);
   margin-bottom: 12px;
   word-break: keep-all;
+
+  @media (max-width: 600px) {
+    font-size: 12px;
+  }
 `;
 
 const Desc2 = styled.p`
@@ -174,6 +186,10 @@ const Desc2 = styled.p`
   color: rgb(126, 126, 126);
   margin-bottom: 12px;
   word-break: keep-all;
+
+  @media (max-width: 600px) {
+    font-size: 12px;
+  }
 `;
 
 const FileInput = styled.input`
@@ -182,7 +198,7 @@ const FileInput = styled.input`
 
 const FileName = styled.p`
   font-size: 14px;
-  color: #666;
+  color: #3787e2;
   margin-bottom: 12px;
 `;
 
