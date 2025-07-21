@@ -23,6 +23,11 @@ const nextConfig: NextConfig = {
         source: "/upload.cfm",
         destination: "http://211.110.44.101:8501/upload.cfm",
       },
+      {
+        source: "/original-image/:filename",
+        destination:
+          "http://211.110.44.101:8501/serveOimage.cfm?filename=:filename",
+      },
     ];
   },
 };
