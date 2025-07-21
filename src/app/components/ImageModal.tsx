@@ -253,7 +253,7 @@ const ModalContent = styled.div`
   flex-direction: column;
   align-items: center;
   overflow-y: auto;
-  padding-bottom: 60px;
+  padding-bottom: 80px;
 `;
 
 const ModalImage = styled.img`
