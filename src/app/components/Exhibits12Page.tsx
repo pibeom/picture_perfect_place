@@ -15,9 +15,9 @@ const Zone4Page = () => {
 export default Zone4Page;
 
 const Wrapper = styled.div`
-  padding-top: 80px;
+  padding-top: 64px;
   display: flex;
-  justify-content: center;
+  justify-content: start;
   align-items: center;
   min-height: 100vh;
   flex-direction: column;

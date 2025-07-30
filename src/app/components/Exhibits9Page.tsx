@@ -6,7 +6,6 @@ import styled from "styled-components";
 const Zone4Page = () => {
   return (
     <Wrapper>
-      {/* <Title>전시소개</Title> */}
       <Poster src="/009.png" alt="사진 아이콘" />
     </Wrapper>
   );
@@ -15,18 +14,13 @@ const Zone4Page = () => {
 export default Zone4Page;
 
 const Wrapper = styled.div`
-  padding-top: 80px;
+  padding-top: 64px;
   display: flex;
-  justify-content: center;
+  justify-content: start;
   align-items: center;
   min-height: 100vh;
   flex-direction: column;
 `;
-
-// const Title = styled.h2`
-//   font-size: 20px;
-//   margin-bottom: 12px;
-// `;
 
 const Poster = styled.img`
   max-width: 100%;
