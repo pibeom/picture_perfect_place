@@ -2,12 +2,19 @@
 
 import React from "react";
 import styled from "styled-components";
+import QuizCard from "./QuizCard";
 
 const Zone2Page = () => {
   return (
     <Wrapper>
       {/* <Title>전시소개</Title> */}
-      <Poster src="/poster-zone2.png" alt="사진 아이콘" />
+      <QuizCard
+        backgroundImage="/q2.png"
+        Aimage="/aimg2.png"
+        correctAnswer="O"
+        onCorrect={() => console.log(" 정답입니다!")}
+        onWrong={() => console.log(" 오답입니다.")}
+      />
     </Wrapper>
   );
 };
@@ -15,22 +22,10 @@ const Zone2Page = () => {
 export default Zone2Page;
 
 const Wrapper = styled.div`
-  padding-top: 80px;
+  padding-top: 20px;
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 100vh;
   flex-direction: column;
-`;
-
-// const Title = styled.h2`
-//   font-size: 20px;
-//   margin-bottom: 12px;
-// `;
-
-const Poster = styled.img`
-  max-width: 100%;
-  max-height: 100%;
-  // object-fit: contain;
-  margin-bottom: 16px;
 `;
