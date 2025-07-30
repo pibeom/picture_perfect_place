@@ -5,6 +5,7 @@ import styled from "styled-components";
 import Masonry from "react-masonry-css";
 import ImageModal from "./ImageModal";
 import { getImageUrl } from "../../utils/getImageUrl";
+import LoadingSpinner from "./LoadingSpinner";
 
 type PhotoGalleryProps = {
   images: string[];
@@ -12,25 +13,42 @@ type PhotoGalleryProps = {
 
 const PhotoGallery: React.FC<PhotoGalleryProps> = ({ images }) => {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [visibleCount, setVisibleCount] = useState(12);
+  const [visibleCount, setVisibleCount] = useState<number>(12);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isFetchingMore, setIsFetchingMore] = useState<boolean>(false);
 
-  // 무한 스크롤
+  // 초기 로딩 처리
+  useEffect(() => {
+    if (images.length > 0) {
+      const timer = setTimeout(() => {
+        setIsLoading(false);
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [images]);
+
+  // 무한 스크롤 처리
   useEffect(() => {
     const handleScroll = () => {
       const nearBottom =
         window.innerHeight + window.scrollY >= document.body.offsetHeight - 300;
-      if (nearBottom && visibleCount < images.length) {
-        setVisibleCount((prev) => Math.min(prev + 12, images.length));
+
+      if (nearBottom && visibleCount < images.length && !isFetchingMore) {
+        setIsFetchingMore(true);
+
+        setTimeout(() => {
+          setVisibleCount((prev) => Math.min(prev + 12, images.length));
+          setIsFetchingMore(false);
+        }, 0);
       }
     };
 
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [visibleCount, images.length]);
+  }, [visibleCount, images.length, isFetchingMore]);
 
   const visibleImages = images.slice(0, visibleCount);
 
-  // 브레이크포인트 정의
   const breakpointColumnsObj = {
     default: 3,
     1024: 2,
@@ -39,28 +57,36 @@ const PhotoGallery: React.FC<PhotoGalleryProps> = ({ images }) => {
 
   return (
     <>
-      <MasonryGrid
-        breakpointCols={breakpointColumnsObj}
-        className="masonry-grid"
-        columnClassName="masonry-column"
-      >
-        {visibleImages.map((img, idx) => (
-          <ImageWrapper key={idx} onClick={() => setSelectedImage(img)}>
-            <Thumbnail
-              src={getImageUrl(img, true)}
-              alt={`Gallery Image ${idx + 1}`}
-            />
-          </ImageWrapper>
-        ))}
-      </MasonryGrid>
+      {isLoading ? (
+        <LoadingSpinner />
+      ) : (
+        <>
+          <MasonryGrid
+            breakpointCols={breakpointColumnsObj}
+            className="masonry-grid"
+            columnClassName="masonry-column"
+          >
+            {visibleImages.map((img, idx) => (
+              <ImageWrapper key={idx} onClick={() => setSelectedImage(img)}>
+                <Thumbnail
+                  src={getImageUrl(img, true)}
+                  alt={`Gallery Image ${idx + 1}`}
+                />
+              </ImageWrapper>
+            ))}
+          </MasonryGrid>
 
-      {selectedImage && (
-        <ImageModal
-          image={selectedImage}
-          images={images}
-          onClose={() => setSelectedImage(null)}
-          onChangeImage={(next) => setSelectedImage(next)}
-        />
+          {isFetchingMore && <LoadingSpinner />}
+
+          {selectedImage && (
+            <ImageModal
+              image={selectedImage}
+              images={images}
+              onClose={() => setSelectedImage(null)}
+              onChangeImage={(next) => setSelectedImage(next)}
+            />
+          )}
+        </>
       )}
     </>
   );

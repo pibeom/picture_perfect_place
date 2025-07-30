@@ -2,10 +2,11 @@
 
 import { useState, useEffect } from "react";
 import styled from "styled-components";
+import LoadingSpinner from "./LoadingSpinner";
 
 const DownloadPage = () => {
   const [filename, setFilename] = useState<string | null>(null);
-
+  const isLoading = true;
   useEffect(() => {
     const path = window.location.pathname;
 
@@ -20,7 +21,8 @@ const DownloadPage = () => {
   if (!filename) {
     return (
       <Wrapper>
-        <div>잘못된 경로 or 이미지를 불러오는 중...</div>
+        {/* <div>잘못된 경로 or 이미지를 불러오는 중...</div> */}
+        {isLoading ? <LoadingSpinner /> : <div>이미지 로드됨</div>}
       </Wrapper>
     );
   }
