@@ -11,6 +11,12 @@ const Header = () => {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
+  const noHeaderPath = "/photo-contest";
+
+  if (pathname === noHeaderPath) {
+    return null;
+  }
+
   return (
     <HeaderWrapper>
       <LogoWrapper>
