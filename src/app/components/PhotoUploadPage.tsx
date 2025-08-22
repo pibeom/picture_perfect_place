@@ -36,7 +36,14 @@ const PhotoUploadPage = () => {
 
     try {
       const formData = new FormData();
-      formData.append("fileName", selectedFile);
+      const sanitizedFileName = selectedFile.name.replace(/_/g, "");
+
+      const sanitizedFile = new File([selectedFile], sanitizedFileName, {
+        type: selectedFile.type,
+        lastModified: selectedFile.lastModified,
+      });
+
+      formData.append("fileName", sanitizedFile);
 
       const response = await fetch("/upload.cfm", {
         method: "POST",
